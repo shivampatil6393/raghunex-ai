@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shivampatil6393.github.io/raghunex-ai/sitemap.xml
