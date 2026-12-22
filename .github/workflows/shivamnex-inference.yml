@@ -1,0 +1,54 @@
+name: ShivamNex inference smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/shivamnex-inference.yml'
+permissions:
+  contents: read
+jobs:
+  cpu-browser-inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test tooling
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Verify actual Qwen response in Chromium
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/shivamnex-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true});
+          const page = await browser.newPage();
+          page.on('pageerror', e => console.log('Page error:', e.message));
+          try {
+            await page.goto('http://127.0.0.1:8765/shivamnex.html');
+            await page.locator('#device').selectOption('wasm');
+            await page.getByRole('button', {name:'Who created you?',exact:true}).click();
+            const founder = await page.locator('.message.ai .content').last().innerText();
+            if (!founder.includes('Shivam Raghunath Patil')) throw new Error('Identity test failed: '+founder);
+            console.log('Built-in founder response: PASS');
+            await page.locator('#prompt').fill('Reply with one word only: What color is grass?');
+            await page.locator('#send').click();
+            const deadline = Date.now()+7*60*1000;
+            let status = '', answer = '';
+            while(Date.now()<deadline) {
+              const next = await page.locator('#status').innerText();
+              if(next!==status) {status=next; console.log(status);}
+              if(/Could not load|Generation failed/.test(status)) throw new Error(status);
+              if(status.startsWith('Ready') && await page.locator('.message.ai').count() >= 3) {
+                answer = (await page.locator('.message.ai .content').last().innerText()).trim();
+                break;
+              }
+              await new Promise(r=>setTimeout(r,3000));
+            }
+            if(!answer || !/\bgreen\b/i.test(answer)) throw new Error('Expected a green answer from model; received: '+answer+'; status: '+status);
+            console.log('Actual Qwen inference: PASS. Answer: '+answer);
+          } finally { await browser.close(); }
+          JS
