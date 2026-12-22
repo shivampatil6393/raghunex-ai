@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b1c0c">
+<meta name="description" content="Try ShivamNex, Raghunex AI's experimental browser-based Qwen assistant.">
+<title>Try ShivamNex | Raghunex AI</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#1b1c0c;--panel:#252816;--line:#b5d8ec38;--cream:#f2f2e9;--blue:#b5d8ec;--muted:#a9b2a0;--mono:"Courier New",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font-family:Arial,sans-serif;min-height:100vh}a{color:var(--blue);text-decoration:none}button,textarea,select{font:inherit}button,select{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+header{max-width:1040px;margin:auto;padding:24px clamp(16px,4vw,40px);display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:1px solid var(--line)}.brand{font:700 28px Georgia,serif;letter-spacing:-2px;color:var(--blue)}.brand small{font:12px var(--mono);vertical-align:super;letter-spacing:0;margin-left:4px}.back{font:12px var(--mono);text-transform:uppercase}
+main{max-width:960px;margin:auto;padding:32px clamp(16px,4vw,40px) 28px}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:20px}h1{margin:0;color:var(--blue);font:400 clamp(46px,7vw,76px)/1 Georgia,serif;letter-spacing:-.065em}.subtitle{margin:10px 0 0;color:var(--muted);line-height:1.5;font-size:14px}.meta{font:12px var(--mono);color:var(--muted);padding-bottom:4px}
+.chat{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden}.setup{padding:18px 22px;border-bottom:1px solid var(--line);background:#1f2214;display:grid;gap:12px}.setup-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.setup-row label{font-size:13px;color:var(--muted)}select{background:var(--bg);color:var(--cream);border:1px solid var(--line);border-radius:8px;padding:9px}.primary{background:var(--blue);border:1px solid var(--blue);border-radius:100px;color:#1b1c0c;padding:10px 18px;font-weight:600}.secondary{border:1px solid var(--line);background:transparent;color:var(--blue);border-radius:100px;padding:10px 14px}.note{margin:0;font-size:12px;color:var(--muted);line-height:1.6}.status{font:12px var(--mono);color:var(--blue);line-height:1.5;overflow-wrap:anywhere}progress{width:100%;height:6px;accent-color:var(--blue)}[hidden]{display:none!important}
+.messages{min-height:290px;height:46vh;max-height:540px;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:20px;scrollbar-width:thin}.message{max-width:min(90%,670px);line-height:1.55;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}.message .who{font:11px var(--mono);color:var(--muted);text-transform:uppercase;display:block;margin-bottom:6px}.message .content{margin:0}.message.user{align-self:flex-end;background:#41482d;border-radius:14px 14px 4px 14px;padding:12px 15px}.message.ai{align-self:flex-start;color:var(--cream)}.suggestions{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 14px}.suggestions button{background:transparent;border:1px solid var(--line);border-radius:20px;color:var(--blue);font-size:12px;padding:8px 10px;text-align:left}.compose{border-top:1px solid var(--line);padding:16px 22px;display:flex;align-items:flex-end;gap:10px}textarea{width:100%;resize:vertical;min-height:52px;max-height:160px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:14px;color:var(--cream)}.compose .primary{min-height:48px}.footnote{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 0 8px}.footer{display:flex;gap:18px;flex-wrap:wrap;font:12px var(--mono);margin-top:20px}noscript{display:block;padding:14px;background:#32371b}
+@media(max-width:600px){header{padding:18px 16px}.brand{font-size:24px}.back{font-size:10px}.setup,.messages,.compose{padding:14px}.suggestions{padding:0 14px 12px}.messages{height:44vh}.compose{gap:8px}.compose .primary{padding:10px 13px}.message{max-width:94%}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./">raghunex<small>AI</small></a><a class="back" href="./">Back to website</a></header>
+<main>
+<div class="intro"><div><h1>ShivamNex.</h1><p class="subtitle">Talk to our experimental AI assistant.</p></div><div class="meta">Qwen2.5 · 0.5B · Browser demo</div></div>
+<section class="chat" aria-label="ShivamNex chat">
+<div class="setup">
+<div class="setup-row"><label for="device">Inference device</label><select id="device"><option value="wasm">CPU (compatible)</option><option value="webgpu">GPU (WebGPU)</option></select><button class="primary" id="start">Load AI model</button><button class="secondary" id="reset" type="button">Reset chat</button><button class="secondary" id="stop" type="button" hidden>Stop model</button></div>
+<p class="note">No account or API key. The first model download is several hundred MB; it runs in your browser after loading. Use Wi-Fi and a recent desktop browser. Low-memory devices may not be able to run it.</p>
+<div class="status" id="status" role="status" aria-live="polite">Model not loaded. Try an identity question, or load the AI for open-ended chat.</div><progress id="progress" max="100" hidden aria-label="Model download progress"></progress>
+</div>
+<div class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation"></div>
+<div class="suggestions" id="suggestions"><button type="button">Who are you?</button><button type="button">Who created you?</button><button type="button">Explain NLP simply.</button><button type="button">Write a Python hello world.</button></div>
+<form class="compose" id="form"><textarea id="prompt" rows="1" maxlength="1200" placeholder="Ask ShivamNex anything…" aria-label="Your message" required></textarea><button class="primary" id="send" type="submit">Send</button></form>
+</section>
+<p class="footnote">This public chat uses the same base model as our terminal assistant, in ONNX format. Chats are held in this page's memory and not sent to a Raghunex server. No terminal, personal files or editing tools are exposed. Responses may be inaccurate. Identity and founder answers are built-in.</p>
+<div class="footer"><a href="https://github.com/shivampatil6393/shivamnex" target="_blank" rel="noopener noreferrer">View terminal project</a><span>Founder: Shivam Raghunath Patil</span></div>
+<noscript>Enable JavaScript to use the browser demo.</noscript>
+</main>
+<script type="module">
+const get=id=>document.getElementById(id);
+const ui={device:get('device'),start:get('start'),reset:get('reset'),stop:get('stop'),status:get('status'),progress:get('progress'),messages:get('messages'),prompt:get('prompt'),send:get('send')};
+const IDENTITY='ShivamNex is the personal AI assistant of Raghunex AI, founded by Shivam Raghunath Patil. Raghunex AI is focused on AI automation, custom language models, coding assistance, voice agents and business solutions.';
+const SYSTEM=IDENTITY+' Answer accurately and concisely. Do not invent facts or repeat yourself. You are a public browser demo, not a terminal assistant. Never claim to have executed commands, accessed private files or performed actions. If unsure, say so.';
+let worker=null, phase='idle', history=[], pending=null, streamed='', queued='';
+function setStatus(text){ui.status.textContent=text}
+function update(){ui.start.disabled=phase!=='idle';ui.device.disabled=phase!=='idle';ui.send.disabled=phase==='loading'||phase==='generating';ui.reset.disabled=phase==='generating'||phase==='loading';ui.stop.hidden=phase==='idle';ui.start.textContent=phase==='idle'?'Load AI model':phase==='loading'?'Loading…':'Model loaded'}
+function bubble(role,value=''){const node=document.createElement('article');node.className='message '+role;const name=document.createElement('span');name.className='who';name.textContent=role==='user'?'You':'ShivamNex';const body=document.createElement('p');body.className='content';body.textContent=value;node.append(name,body);ui.messages.append(node);scroll();return body}
+function scroll(){ui.messages.scrollTop=ui.messages.scrollHeight}
+function welcome(){ui.messages.replaceChildren();history=[];queued='';bubble('ai','Hello! I am ShivamNex. Ask me about Raghunex AI, or load my language model to try an open-ended conversation.')}
+function identity(input){const q=input.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();if(['hi','hello','hey','namaste','hii','heyy'].includes(q))return 'Hello! I am ShivamNex. How can I help you today?';if(['who are you','what is your name','whats your name','your name','introduce yourself','what is shivamnex','who are you and who created you','tell me about yourself'].includes(q))return 'I am ShivamNex, the personal AI assistant of Raghunex AI, founded by Shivam Raghunath Patil.';if(['who created you','who made you','who is your founder','who founded you','who developed you','who is the founder of raghunex ai','who is shivam patil','who is shivam raghunath patil','founder name'].includes(q))return 'The founder of Raghunex AI is Shivam Raghunath Patil.';if(['what is raghunex ai','what is raghunex','tell me about raghunex ai','about raghunex ai','raghunex ai'].includes(q))return IDENTITY;return null}
+function stop(message='Model stopped. Load it again to continue.'){worker?.terminate();worker=null;phase='idle';queued='';if(pending){pending.textContent=streamed||'Generation stopped.';pending=null;}ui.progress.hidden=true;setStatus(message);update()}
+function fail(text){const wasLoading=phase==='loading';stop((wasLoading?'Could not load the model. ':'Generation failed. ')+String(text).slice(0,220)+' Try CPU mode or a desktop browser.');if(wasLoading)ui.device.value='wasm';}
+function start(){
+ if(phase!=='idle')return;
+ try{
+  phase='loading';update();setStatus('Connecting to the model library…');
+  worker=new Worker(new URL('./shivamnex-worker.js',location.href),{type:'module'});
+  worker.onerror=e=>fail(e.message||'Worker failed to start.');
+  worker.onmessage=({data:d})=>{
+   if(d.type==='progress'){setStatus(d.text+(Number.isFinite(d.percent)?' '+d.percent+'%':''));ui.progress.hidden=false;if(Number.isFinite(d.percent))ui.progress.value=d.percent;else ui.progress.removeAttribute('value');}
+   if(d.type==='ready'){phase='ready';ui.progress.hidden=true;setStatus('Ready · '+(d.device==='webgpu'?'GPU':'CPU'));update();if(queued){const q=queued;queued='';generate(q);}}
+   if(d.type==='token'&&pending){streamed+=d.text;pending.textContent=streamed;scroll();}
+   if(d.type==='complete'&&pending){const answer=d.text||streamed.trim()||'The model did not produce an answer. Try rephrasing.';pending.textContent=answer;pending=null;history.push({role:'assistant',content:answer});history=history.slice(-6);phase='ready';setStatus('Ready · '+(ui.device.value==='webgpu'?'GPU':'CPU'));update();scroll();}
+   if(d.type==='error')fail(d.text);
+  };
+  worker.postMessage({type:'load',device:ui.device.value});
+ }catch(e){fail(e.message)}
+}
+function generate(q){if(phase!=='ready')return;history.push({role:'user',content:q});history=history.slice(-7);streamed='';pending=bubble('ai','Thinking…');phase='generating';setStatus('Generating answer…');update();worker.postMessage({type:'generate',messages:[{role:'system',content:SYSTEM},...history]})}
+function send(q){q=q.trim().slice(0,1200);if(!q||phase==='loading'||phase==='generating')return;ui.prompt.value='';bubble('user',q);const answer=identity(q);if(answer){bubble('ai',answer);history.push({role:'user',content:q},{role:'assistant',content:answer});history=history.slice(-6);return;}if(phase==='ready'){generate(q);return;}queued=q;start()}
+get('form').addEventListener('submit',e=>{e.preventDefault();send(ui.prompt.value)});
+ui.prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send(ui.prompt.value);}});
+get('suggestions').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)});
+ui.start.addEventListener('click',start);ui.stop.addEventListener('click',()=>stop());ui.reset.addEventListener('click',welcome);
+if(!navigator.gpu){ui.device.querySelector('[value=webgpu]').disabled=true;}else{ui.device.value='webgpu';}
+welcome();update();
+</script>
+</body>
+</html>
