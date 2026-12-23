@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07110d">
+  <meta name="description" content="FruitVision AI by Shivam Patil — private, in-browser fruit image classification.">
+  <title>FruitVision AI — Shivam Patil</title>
+  <style>
+    :root{--bg:#06100c;--panel:#0c1b14;--panel2:#11271b;--line:#234332;--text:#f3fff8;--muted:#9ab3a4;--green:#74f6a7;--lime:#c8ff65;--danger:#ff8b8b}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(circle at 15% -10%,#174e31 0,transparent 38%),radial-gradient(circle at 100% 15%,#183b27 0,transparent 28%),var(--bg);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input{font:inherit}.shell{width:min(1120px,calc(100% - 32px));margin:auto;padding:28px 0 44px}.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:52px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.02em}.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,var(--lime),var(--green));color:#092013;box-shadow:0 0 40px #74f6a733}.badge{padding:7px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;background:#0b1711bb}
+    .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center}.eyebrow{color:var(--green);font-weight:800;text-transform:uppercase;letter-spacing:.16em;font-size:12px}.hero h1{font-size:clamp(48px,7vw,84px);line-height:.94;letter-spacing:-.07em;margin:16px 0 22px}.hero h1 span{color:var(--green)}.hero-copy{color:var(--muted);max-width:590px;font-size:17px}.pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:#cce4d5;background:#0a1710}
+    .card{background:linear-gradient(155deg,#10251aee,#09130eee);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 30px 90px #0008;backdrop-filter:blur(16px)}.drop{position:relative;min-height:330px;border:1px dashed #3d7554;border-radius:19px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#10251a,#08140d);transition:.2s}.drop.drag{border-color:var(--green);transform:translateY(-2px)}.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}.empty{text-align:center;padding:32px}.empty .icon{font-size:55px;display:block;filter:drop-shadow(0 9px 20px #74f6a733)}.empty strong{display:block;font-size:18px;margin:12px 0 5px}.empty small{color:var(--muted)}#preview{width:100%;height:330px;object-fit:contain;background:#050a07;display:none}.actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px}.primary,.secondary{border:0;border-radius:14px;padding:13px 17px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(135deg,var(--lime),var(--green));color:#092013}.secondary{background:#16291e;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:wait}
+    .status{min-height:25px;margin:14px 3px 0;color:var(--muted);font-size:13px}.status.error{color:var(--danger)}.model-line{height:3px;border-radius:99px;overflow:hidden;background:#173222;margin-top:8px}.model-line i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--green),var(--lime));transition:width .25s}
+    .result{display:none;margin-top:16px;padding:20px;border:1px solid var(--line);border-radius:18px;background:#09170f}.winner{display:flex;align-items:center;justify-content:space-between;gap:16px}.fruit{display:flex;align-items:center;gap:13px}.fruit-emoji{font-size:44px}.fruit h2{margin:0;font-size:28px;letter-spacing:-.04em}.fruit p{margin:0;color:var(--muted)}.score{font-size:26px;font-weight:900;color:var(--green)}.rows{margin-top:17px;display:grid;gap:10px}.row-top{display:flex;justify-content:space-between;color:#cce0d2;font-size:13px}.bar{height:7px;background:#193224;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#57d98a,var(--lime))}
+    .how{margin-top:74px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step{padding:21px;border:1px solid var(--line);background:#0a1711aa;border-radius:18px}.step b{display:block;color:var(--green);margin-bottom:7px}.step p{margin:0;color:var(--muted)}footer{display:flex;justify-content:space-between;gap:15px;margin-top:46px;padding-top:23px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+    @media(max-width:850px){.nav{margin-bottom:34px}.hero{grid-template-columns:1fr;gap:35px}.hero h1{font-size:54px}.how{grid-template-columns:1fr;margin-top:45px}.shell{width:min(100% - 22px,680px)}footer{flex-direction:column}.drop,#preview{height:290px;min-height:290px}}
+    @media(prefers-reduced-motion:no-preference){.card{animation:rise .65s ease both}.hero-copy-wrap{animation:rise .55s ease both}@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="nav"><div class="brand"><span class="logo">FV</span>FruitVision AI</div><span class="badge">Runs privately on your device</span></nav>
+    <section class="hero">
+      <div class="hero-copy-wrap">
+        <div class="eyebrow">Computer vision • Browser AI</div>
+        <h1>See fruit.<br><span>Know it.</span></h1>
+        <p class="hero-copy">Upload or capture a fruit photo. FruitVision compares it against six fruit classes using a vision model that runs directly inside your browser.</p>
+        <div class="pills"><span class="pill">🍎 Apple</span><span class="pill">🍌 Banana</span><span class="pill">🍇 Grapes</span><span class="pill">🥭 Mango</span><span class="pill">🍊 Orange</span><span class="pill">🍓 Strawberry</span></div>
+      </div>
+      <div class="card">
+        <label class="drop" id="drop">
+          <input id="file" type="file" accept="image/*" capture="environment">
+          <div class="empty" id="empty"><span class="icon">🍏</span><strong>Choose or capture a fruit</strong><small>JPG, PNG or WebP • up to 10 MB</small></div>
+          <img id="preview" alt="Selected fruit preview">
+        </label>
+        <div class="actions"><button class="primary" id="analyse" disabled>Analyse fruit</button><button class="secondary" id="reset" type="button">Reset</button></div>
+        <div class="status" id="status">Choose a clear photo with one fruit.</div><div class="model-line"><i id="progress"></i></div>
+        <section class="result" id="result" aria-live="polite"><div class="winner"><div class="fruit"><div class="fruit-emoji" id="emoji">🍎</div><div><h2 id="fruitName">Apple</h2><p>Best visual match</p></div></div><div class="score" id="confidence">0%</div></div><div class="rows" id="rows"></div></section>
+      </div>
+    </section>
+    <section class="how"><article class="step"><b>01 • Select</b><p>Use your camera or upload a clear fruit image.</p></article><article class="step"><b>02 • Analyse</b><p>The AI model runs locally after its first download.</p></article><article class="step"><b>03 • Compare</b><p>See the closest fruit match and confidence ranking.</p></article></section>
+    <footer><span>Built by Shivam Patil • Raghunex AI</span><span>No uploaded photos are stored.</span></footer>
+  </main>
+  <script type="module">
+    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+    env.allowLocalModels = false;
+    const $ = id => document.getElementById(id);
+    const labels = ['a photo of an apple','a photo of a banana','a photo of grapes','a photo of a mango','a photo of an orange','a photo of a strawberry'];
+    const meta = {
+      'a photo of an apple':['Apple','🍎'], 'a photo of a banana':['Banana','🍌'],
+      'a photo of grapes':['Grapes','🍇'], 'a photo of a mango':['Mango','🥭'],
+      'a photo of an orange':['Orange','🍊'], 'a photo of a strawberry':['Strawberry','🍓']
+    };
+    let selected = null, url = null, classifier = null;
+    const setStatus = (text,error=false) => { $('status').textContent=text; $('status').classList.toggle('error',error); };
+    async function loadModel(){
+      if(classifier) return classifier;
+      setStatus('Loading the vision model for the first time…');
+      classifier = await pipeline('zero-shot-image-classification','Xenova/mobileclip_s2',{progress_callback:e=>{
+        if(typeof e.progress==='number') $('progress').style.width=Math.min(100,e.progress)+'%';
+      }});
+      $('progress').style.width='100%'; setStatus('AI ready. Tap Analyse fruit.'); return classifier;
+    }
+    function choose(file){
+      if(!file) return;
+      if(!file.type.startsWith('image/')) return setStatus('Please choose an image file.',true);
+      if(file.size>10*1024*1024) return setStatus('Image must be smaller than 10 MB.',true);
+      selected=file; if(url) URL.revokeObjectURL(url); url=URL.createObjectURL(file);
+      $('preview').src=url; $('preview').style.display='block'; $('empty').style.display='none'; $('analyse').disabled=false; $('result').style.display='none'; setStatus('Image ready. Tap Analyse fruit.');
+    }
+    $('file').addEventListener('change',e=>choose(e.target.files[0]));
+    ['dragenter','dragover'].forEach(n=>$('drop').addEventListener(n,e=>{e.preventDefault();$('drop').classList.add('drag')}));
+    ['dragleave','drop'].forEach(n=>$('drop').addEventListener(n,e=>{e.preventDefault();$('drop').classList.remove('drag')}));
+    $('drop').addEventListener('drop',e=>choose(e.dataTransfer.files[0]));
+    $('analyse').addEventListener('click',async()=>{
+      if(!selected) return;
+      $('analyse').disabled=true; $('analyse').textContent='Analysing…';
+      try{
+        const model=await loadModel(); setStatus('Comparing visual features…');
+        const output=await model(url,labels);
+        const results=(Array.isArray(output[0])?output[0]:output).slice(0,3);
+        const [name,icon]=meta[results[0].label]; $('fruitName').textContent=name; $('emoji').textContent=icon; $('confidence').textContent=Math.round(results[0].score*100)+'%';
+        $('rows').replaceChildren(...results.map(item=>{const [n,i]=meta[item.label];const pct=Math.round(item.score*100);const wrap=document.createElement('div');wrap.innerHTML=`<div class="row-top"><span>${i} ${n}</span><b>${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div>`;return wrap;}));
+        $('result').style.display='block'; setStatus('Analysis complete.');
+      }catch(error){console.error(error);classifier=null;$('progress').style.width='0';setStatus('Model could not load. Check your internet connection and try again.',true);}
+      finally{$('analyse').disabled=false;$('analyse').textContent='Analyse fruit';}
+    });
+    $('reset').addEventListener('click',()=>{selected=null;if(url)URL.revokeObjectURL(url);url=null;$('file').value='';$('preview').removeAttribute('src');$('preview').style.display='none';$('empty').style.display='block';$('analyse').disabled=true;$('result').style.display='none';setStatus('Choose a clear photo with one fruit.');});
+  </script>
+</body>
+</html>
