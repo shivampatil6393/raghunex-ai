@@ -1,13 +1,12 @@
-# Raghunex AI
+# RoutineKite
 
-**Work less. Grow more.**
+**AI agents that handle follow-ups, bookings, and support.**
 
 Independent AI automation studio in Maharashtra, India, focused on lead automation, AI receptionists and custom business software.
 
 - [Official website](https://shivampatil6393.github.io/raghunex-ai/)
 - [Practical automation guide](https://shivampatil6393.github.io/raghunex-ai/automation-guide.html)
 - [Engineering case studies](https://shivampatil6393.github.io/raghunex-ai/case-studies.html)
-- [LinkedIn company page](https://www.linkedin.com/company/145606031/)
 
 ## Scope
 We focus on growing businesses in Panvel, Navi Mumbai, Mumbai and Pune. Public project examples are independent engineering prototypes, not claims of client deployment or guaranteed results. The interactive examples are explicitly labelled sample-data/component demos.
